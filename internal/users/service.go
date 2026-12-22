@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"user-service/internal/obs"
 	pb "user-service/proto"
 
 	"github.com/google/uuid"
@@ -289,6 +290,7 @@ func (s *Service) maybeCleanup(now time.Time) {
 	s.bg.Add(1)
 	go func() {
 		defer s.bg.Done()
+		defer obs.LogPanic(s.log) // a panic here is one JSON line, not the runtime's dump
 		ctx, cancel := context.WithTimeout(context.Background(), cleanupTimeout)
 		defer cancel()
 		n, err := s.store.DeleteExpired(ctx, now)
